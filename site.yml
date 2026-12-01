@@ -1,0 +1,81 @@
+---
+# Lab PC provisioning (Ubuntu 24.04).
+# Run: ansible-playbook -c local -i localhost, site.yml -K
+- name: Provision lab PC
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars:
+    target_user: "{{ lookup('env', 'USER') }}"
+    apt_packages:
+      - git
+      - gh
+      - curl
+      - ca-certificates
+      - openssh-client
+      - openssh-server
+      - vim
+      - tmux
+      - screen
+      - htop
+      - rsync
+      - build-essential
+      - usbutils
+      - chrony
+      - python3-venv
+      - stlink-tools
+      - gcc-arm-none-eabi
+      - binutils-arm-none-eabi
+    instrument_groups:
+      - dialout
+      - plugdev
+
+  tasks:
+    - name: Add Tailscale apt repository
+      become: true
+      ansible.builtin.deb822_repository:
+        name: tailscale
+        types: deb
+        uris: https://pkgs.tailscale.com/stable/ubuntu
+        suites: "{{ ansible_facts['distribution_release'] }}"
+        components: main
+        signed_by: "https://pkgs.tailscale.com/stable/ubuntu/{{ ansible_facts['distribution_release'] }}.noarmor.gpg"
+
+    - name: Install apt packages
+      become: true
+      ansible.builtin.apt:
+        name: "{{ apt_packages + ['tailscale'] }}"
+        update_cache: true
+
+    - name: Install uv
+      ansible.builtin.shell: curl -LsSf https://astral.sh/uv/install.sh | sh
+      args:
+        creates: "{{ ansible_facts['env']['HOME'] }}/.local/bin/uv"
+
+    - name: Add user to serial and USB instrument groups
+      become: true
+      ansible.builtin.user:
+        name: "{{ target_user }}"
+        groups: "{{ instrument_groups }}"
+        append: true
+
+    - name: Install udev rules for instruments
+      become: true
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: /etc/udev/rules.d/
+        mode: "0644"
+      with_fileglob: "files/udev/*.rules"
+      notify: Reload udev
+
+    - name: Place gitconfig if missing
+      ansible.builtin.copy:
+        src: files/gitconfig
+        dest: "{{ ansible_facts['env']['HOME'] }}/.gitconfig"
+        force: false
+        mode: "0644"
+
+  handlers:
+    - name: Reload udev
+      become: true
+      ansible.builtin.shell: udevadm control --reload-rules && udevadm trigger
