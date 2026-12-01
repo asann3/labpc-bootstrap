@@ -1,12 +1,13 @@
 ---
 # Lab PC provisioning (Ubuntu 24.04).
-# Run: ansible-playbook -c local -i localhost, site.yml -K
-- name: Provision lab PC
-  hosts: localhost
-  connection: local
+# Local:  ansible-playbook -c local -i localhost, site.yml -K
+# Remote: ansible-playbook -i <host>, -u <login user> site.yml -K   (x86_64 PC or Raspberry Pi)
+- name: Provision lab machine
+  hosts: all
   gather_facts: true
   vars:
-    target_user: "{{ lookup('env', 'USER') }}"
+    # User who owns uv, gitconfig and instrument access. Override with -e target_user=...
+    target_user: "{{ ansible_user_id }}"
     target_home: "/home/{{ target_user }}"
     apt_packages:
       - git
@@ -27,9 +28,11 @@
       - stlink-tools
       - gcc-arm-none-eabi
       - binutils-arm-none-eabi
+    extra_apt_packages: []
     instrument_groups:
       - dialout
       - plugdev
+    install_udev_rules: true
 
   tasks:
     - name: Add Tailscale apt repository
@@ -45,7 +48,7 @@
     - name: Install apt packages
       become: true
       ansible.builtin.apt:
-        name: "{{ apt_packages + ['tailscale'] }}"
+        name: "{{ apt_packages + extra_apt_packages + ['tailscale'] }}"
         update_cache: true
 
     - name: Install uv
@@ -69,6 +72,7 @@
         dest: /etc/udev/rules.d/
         mode: "0644"
       with_fileglob: "files/udev/*.rules"
+      when: install_udev_rules
       notify: Reload udev
 
     - name: Place gitconfig if missing

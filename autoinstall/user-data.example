@@ -1,5 +1,6 @@
 #cloud-config
-# Ubuntu autoinstall for the lab PC. Fill in the TODO values before use.
+# Template. Copy to autoinstall/user-data (git-ignored), fill in values, put on the install USB.
+# Do not commit the real file: it contains the Wi-Fi password.
 autoinstall:
   version: 1
   locale: ja_JP.UTF-8
@@ -11,6 +12,18 @@ autoinstall:
     password: "TODO: output of `mkpasswd -m sha-512`"
   ssh:
     install-server: true
+    allow-pw: false
+    authorized-keys:
+      - "TODO: your public key (ssh-ed25519 ...)"
+  # Wi-Fi only machine: interface name differs per machine (check with `ip link`)
+  network:
+    version: 2
+    wifis:
+      TODO_wlan_interface:
+        dhcp4: true
+        access-points:
+          "TODO_SSID":
+            password: "TODO_wifi_password"
   packages:
     - git
     - ansible-core
