@@ -18,7 +18,7 @@ sudo ansible-pull -U https://github.com/asann3/labpc-bootstrap.git -i localhost,
 ## Raspberry Pi (headless)
 
 1. Write the Ubuntu image to a microSD card with Raspberry Pi Imager. In its settings, set hostname, user, Wi-Fi, and SSH public key.
-2. Boot, find its IP with `sudo arp-scan -l`.
+2. Boot and find its IP.
 3. From another PC:
 
 ```
