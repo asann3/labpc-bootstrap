@@ -7,6 +7,7 @@
   gather_facts: true
   vars:
     target_user: "{{ lookup('env', 'USER') }}"
+    target_home: "/home/{{ target_user }}"
     apt_packages:
       - git
       - gh
@@ -48,9 +49,11 @@
         update_cache: true
 
     - name: Install uv
+      become: true
+      become_user: "{{ target_user }}"
       ansible.builtin.shell: curl -LsSf https://astral.sh/uv/install.sh | sh
       args:
-        creates: "{{ ansible_facts['env']['HOME'] }}/.local/bin/uv"
+        creates: "{{ target_home }}/.local/bin/uv"
 
     - name: Add user to serial and USB instrument groups
       become: true
@@ -69,9 +72,11 @@
       notify: Reload udev
 
     - name: Place gitconfig if missing
+      become: true
+      become_user: "{{ target_user }}"
       ansible.builtin.copy:
         src: files/gitconfig
-        dest: "{{ ansible_facts['env']['HOME'] }}/.gitconfig"
+        dest: "{{ target_home }}/.gitconfig"
         force: false
         mode: "0644"
 
