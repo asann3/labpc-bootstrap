@@ -75,6 +75,17 @@
       when: install_udev_rules
       notify: Reload udev
 
+    - name: Enable services at boot
+      become: true
+      ansible.builtin.service:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop:
+        - ssh
+        - tailscaled
+        - chrony
+
   handlers:
     - name: Reload udev
       become: true
