@@ -1,0 +1,2 @@
+SUBSYSTEM=="usb", ATTR{idVendor}=="0aad", GROUP="plugdev", MODE="0660"
+SUBSYSTEM=="usbtmc", ATTRS{idVendor}=="0aad", GROUP="plugdev", MODE="0660"
