@@ -1,10 +1,10 @@
 # labpc-bootstrap
 
-Ansible playbook that provisions a lab machine: Ubuntu 24.04 on x86_64 or arm64 (Raspberry Pi).
+Ansible playbook that sets up a lab machine right after OS install (Ubuntu).
 
-## Experiment PC (Wi-Fi only)
+## PC
 
-1. Install Ubuntu Server 24.04 with a display and keyboard. In the installer set up Wi-Fi, OpenSSH server, and import SSH keys from GitHub.
+1. Install Ubuntu Server with a display and keyboard. In the installer set up Wi-Fi, OpenSSH server, and import SSH keys from GitHub.
 2. Log in and run:
 
 ```
@@ -15,10 +15,10 @@ sudo ansible-pull -U https://github.com/asann3/labpc-bootstrap.git -i localhost,
 3. Log out and in again for group changes, then `sudo tailscale up`.
 4. Unplug the display and keyboard, and connect over SSH via Tailscale.
 
-## Raspberry Pi (Ubuntu, headless)
+## Raspberry Pi (headless)
 
 1. Write the Ubuntu image to a microSD card with Raspberry Pi Imager. In its settings, set hostname, user, Wi-Fi, and SSH public key.
-2. Boot the Pi, find its IP with `sudo arp-scan -l`.
+2. Boot, find its IP with `sudo arp-scan -l`.
 3. From another PC:
 
 ```
@@ -33,5 +33,5 @@ ansible-playbook -i <ip>, -u <login user> -e install_udev_rules=false site.yml -
 
 ## Files
 
-- `site.yml`: packages, Tailscale apt repo, uv, groups, udev rules, gitconfig
-- `files/udev/`: udev rules for instruments (Keysight DSO, Tektronix AFG)
+- `site.yml`: the playbook
+- `files/udev/`: udev rules for USB instruments

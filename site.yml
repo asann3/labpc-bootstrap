@@ -1,12 +1,12 @@
 ---
-# Lab PC provisioning (Ubuntu 24.04).
+# Lab machine provisioning (Ubuntu).
 # Local:  ansible-playbook -c local -i localhost, site.yml -K
-# Remote: ansible-playbook -i <host>, -u <login user> site.yml -K   (x86_64 PC or Raspberry Pi)
+# Remote: ansible-playbook -i <host>, -u <login user> site.yml -K
 - name: Provision lab machine
   hosts: all
   gather_facts: true
   vars:
-    # User who owns uv, gitconfig and instrument access. Override with -e target_user=...
+    # User who owns uv and instrument access. Override with -e target_user=...
     target_user: "{{ ansible_user_id }}"
     target_home: "/home/{{ target_user }}"
     apt_packages:
@@ -74,15 +74,6 @@
       with_fileglob: "files/udev/*.rules"
       when: install_udev_rules
       notify: Reload udev
-
-    - name: Place gitconfig if missing
-      become: true
-      become_user: "{{ target_user }}"
-      ansible.builtin.copy:
-        src: files/gitconfig
-        dest: "{{ target_home }}/.gitconfig"
-        force: false
-        mode: "0644"
 
   handlers:
     - name: Reload udev
