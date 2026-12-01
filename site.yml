@@ -35,8 +35,14 @@
     install_udev_rules: true
 
   tasks:
+    - name: Check for an existing Tailscale apt source
+      ansible.builtin.stat:
+        path: /etc/apt/sources.list.d/tailscale.list
+      register: tailscale_list
+
     - name: Add Tailscale apt repository
       become: true
+      when: not tailscale_list.stat.exists
       ansible.builtin.deb822_repository:
         name: tailscale
         types: deb
