@@ -1,2 +1,0 @@
-SUBSYSTEM=="usbtmc", MODE="0666"
-SUBSYSTEM=="usb", ATTR{idVendor}=="0699", ATTR{idProduct}=="0353", MODE="0666"
