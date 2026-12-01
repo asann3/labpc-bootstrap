@@ -1,4 +1,4 @@
-# benchpc
+# labpc-bootstrap
 
 Ansible playbook that provisions a lab machine: Ubuntu 24.04 on x86_64 or arm64 (Raspberry Pi).
 
@@ -9,7 +9,7 @@ Ansible playbook that provisions a lab machine: Ubuntu 24.04 on x86_64 or arm64 
 
 ```
 sudo apt install -y git ansible-core
-sudo ansible-pull -U https://github.com/<user>/benchpc.git -i localhost, -e target_user=$USER site.yml
+sudo ansible-pull -U https://github.com/asann3/labpc-bootstrap.git -i localhost, -e target_user=$USER site.yml
 ```
 
 3. Log out and in again for group changes, then `sudo tailscale up`.
