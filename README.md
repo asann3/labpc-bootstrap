@@ -2,28 +2,34 @@
 
 Ansible playbook that provisions a lab machine: Ubuntu 24.04 on x86_64 or arm64 (Raspberry Pi).
 
-## Local (on the machine itself)
+## Experiment PC (Wi-Fi only)
+
+1. Install Ubuntu Server 24.04 with a display and keyboard. In the installer set up Wi-Fi, OpenSSH server, and import SSH keys from GitHub.
+2. Log in and run:
 
 ```
 sudo apt install -y git ansible-core
-git clone <this repo> && cd benchpc
-ansible-playbook -c local -i localhost, site.yml -K
+sudo ansible-pull -U https://github.com/<user>/benchpc.git -i localhost, -e target_user=$USER site.yml
 ```
 
-## Remote (from another PC, e.g. headless machine on Wi-Fi)
+3. Log out and in again for group changes, then `sudo tailscale up`.
+4. Unplug the display and keyboard, and connect over SSH via Tailscale.
+
+## Raspberry Pi (Ubuntu, headless)
+
+1. Write the Ubuntu image to a microSD card with Raspberry Pi Imager. In its settings, set hostname, user, Wi-Fi, and SSH public key.
+2. Boot the Pi, find its IP with `sudo arp-scan -l`.
+3. From another PC:
 
 ```
-ansible-playbook -i <ip or hostname>, -u <login user> site.yml -K
+ansible-playbook -i <ip>, -u <login user> -e install_udev_rules=false site.yml -K
 ```
 
-Variables (`-e name=value`): `target_user`, `extra_apt_packages`, `install_udev_rules`.
+4. `sudo tailscale up` on the Pi.
 
-## Headless install
+## Variables (`-e name=value`)
 
-- PC: Ubuntu Server ISO with `autoinstall/user-data` (copy from `user-data.example`, which sets Wi-Fi and SSH key). Find the IP with `sudo arp-scan -l`.
-- Raspberry Pi: write the image with Wi-Fi and SSH preconfigured, then run the remote playbook above.
-
-After the playbook: log out and in again for group changes, then `sudo tailscale up`.
+`target_user`, `extra_apt_packages`, `install_udev_rules`
 
 ## Files
 
