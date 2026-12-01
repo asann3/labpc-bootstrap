@@ -28,7 +28,6 @@
       - stlink-tools
       - gcc-arm-none-eabi
       - binutils-arm-none-eabi
-      - rpi-imager
     extra_apt_packages: []
     instrument_groups:
       - dialout
