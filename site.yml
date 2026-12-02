@@ -78,7 +78,7 @@
         dest: /etc/udev/rules.d/
         mode: "0644"
       with_fileglob: "files/udev/*.rules"
-      when: install_udev_rules
+      when: install_udev_rules | bool
       notify: Reload udev
 
     - name: Enable services at boot
